@@ -1,9 +1,16 @@
 package com.eduardo532.autoclick.ui
 
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,100 +20,59 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.eduardo532.autoclick.MainViewModel
 
-// --- Interfaz Principal ---
+// --- Pantalla Principal ---
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(viewModel: MainViewModel) {
     val context = LocalContext.current
-    val hasOverlay by viewModel.hasOverlayPermission.collectAsState()
-    val hasAccessibility by viewModel.hasAccessibilityPermission.collectAsState()
-    val allPermissionsGranted = hasOverlay && hasAccessibility
+    val hasOverlayPermission by viewModel.hasOverlayPermission.collectAsState()
+    val isServiceRunning by viewModel.isServiceRunning.collectAsState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("AutoClicker") }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
 
-            // --- Tarjetas de Permisos ---
+        // --- Controles de Servicio ---
 
-            PermissionStatusCard(
-                title = "Permiso de Superposición",
-                isGranted = hasOverlay,
-                onClickAction = {
-                    val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
-                    context.startActivity(intent)
-                }
-            )
-
-            PermissionStatusCard(
-                title = "Servicio de Accesibilidad",
-                isGranted = hasAccessibility,
-                onClickAction = {
-                    val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                    context.startActivity(intent)
-                }
-            )
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            // --- Control Principal ---
-
-            Button(
-                onClick = {
-                },
-                enabled = allPermissionsGranted,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp)
-            ) {
-                Text(if (allPermissionsGranted) "Iniciar AutoClicker" else "Faltan Permisos")
+        if (!hasOverlayPermission) {
+            Button(onClick = { requestOverlayPermission(context) }) {
+                Text(text = "Otorgar Permiso de Superposición")
+            }
+        } else {
+            Button(onClick = { openAccessibilitySettings(context) }) {
+                Text(
+                    text = if (isServiceRunning) "AutoClicker Activo (Ajustes)" else "Iniciar AutoClicker"
+                )
             }
         }
+
+        // --- Estado de la App ---
+
+        Text(
+            text = if (isServiceRunning) "El servicio se está ejecutando" else "Servicio detenido",
+            color = if (isServiceRunning) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(top = 16.dp)
+        )
     }
 }
 
-// --- Componentes Secundarios ---
+// --- Navegación del Sistema ---
 
-@Composable
-fun PermissionStatusCard(
-    title: String,
-    isGranted: Boolean,
-    onClickAction: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(text = title, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = if (isGranted) "Concedido" else "Requerido",
-                    color = if (isGranted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                )
-            }
-            if (!isGranted) {
-                Button(onClick = onClickAction) {
-                    Text("Activar")
-                }
-            }
-        }
-    }
+private fun requestOverlayPermission(context: Context) {
+    val intent = Intent(
+        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+        Uri.parse("package:${context.packageName}")
+    )
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(intent)
+}
+
+private fun openAccessibilitySettings(context: Context) {
+    val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(intent)
 }

@@ -40,6 +40,14 @@ object ClickController {
         }
     }
 
+    fun updatePointDelay(id: Int, delayMs: Long) {
+        _clickPoints.update { currentList ->
+            currentList.map { point ->
+                if (point.id == id) point.copy(delayMs = delayMs) else point
+            }
+        }
+    }
+
     fun clearAll() {
         _clickPoints.value = emptyList()
         _isRunning.value = false

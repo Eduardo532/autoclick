@@ -3,6 +3,7 @@ package com.eduardo532.autoclick.ui.floating
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -20,7 +21,8 @@ import kotlin.math.roundToInt
 @Composable
 fun ClickPointView(
     pointId: Int,
-    onDrag: (Int, Int) -> Unit
+    onDrag: (Int, Int) -> Unit,
+    onClick: () -> Unit
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -31,6 +33,11 @@ fun ClickPointView(
                     change.consume()
                     onDrag(dragAmount.x.roundToInt(), dragAmount.y.roundToInt())
                 }
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = { onClick() }
+                )
             }
             .background(
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f),

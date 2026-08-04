@@ -1,33 +1,35 @@
 package com.eduardo532.autoclick
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
-import com.eduardo532.autoclick.service.AutoClickService
+import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-class MainViewModel(application: Application) : AndroidViewModel(application) {
+class MainViewModel : ViewModel() {
 
-    // --- Variables de Estado ---
-
-    private val permissionsManager = PermissionsManager(application)
-
-    private val _hasOverlayPermission = MutableStateFlow(false)
-    val hasOverlayPermission: StateFlow<Boolean> = _hasOverlayPermission.asStateFlow()
+    // --- Estado de Permisos y Servicio ---
 
     private val _hasAccessibilityPermission = MutableStateFlow(false)
     val hasAccessibilityPermission: StateFlow<Boolean> = _hasAccessibilityPermission.asStateFlow()
 
-    // --- Métodos de Acción ---
+    private val _hasOverlayPermission = MutableStateFlow(false)
+    val hasOverlayPermission: StateFlow<Boolean> = _hasOverlayPermission.asStateFlow()
 
-    fun checkPermissions() {
-        _hasOverlayPermission.update {
-            permissionsManager.hasOverlayPermission()
-        }
-        _hasAccessibilityPermission.update {
-            permissionsManager.hasAccessibilityPermission(AutoClickService::class.java)
-        }
+    private val _isServiceRunning = MutableStateFlow(false)
+    val isServiceRunning: StateFlow<Boolean> = _isServiceRunning.asStateFlow()
+
+    // --- Actualización de Estado ---
+
+    fun updateAccessibilityPermissionStatus(isGranted: Boolean) {
+        _hasAccessibilityPermission.update { isGranted }
+    }
+
+    fun updateOverlayPermissionStatus(isGranted: Boolean) {
+        _hasOverlayPermission.update { isGranted }
+    }
+
+    fun updateServiceStatus(isRunning: Boolean) {
+        _isServiceRunning.update { isRunning }
     }
 }
