@@ -19,11 +19,19 @@ Aplicación de Auto Clicker moderna y eficiente para Android, diseñada para aut
 
 ## Stack Tecnológico y Arquitectura
 
-El proyecto sigue las directrices oficiales de desarrollo moderno en Android:
-
 * **Lenguaje:** Kotlin
 * **Interfaz de Usuario:** Jetpack Compose
 * **Arquitectura:** MVVM (Model-View-ViewModel)
 * **Gestión de Estado:** StateFlow y Coroutines
 * **Gestión de Dependencias:** Kotlin DSL y Version Catalogs (libs.versions.toml)
 * **Servicios:** AccessibilityService y WindowManager
+
+## Flujo de Trabajo (Gitflow)
+
+Este proyecto utiliza Gitflow como modelo de ramificación estricto:
+
+* `main`: Contiene exclusivamente código en producción (estable).
+* `develop`: Rama principal de integración para el próximo lanzamiento.
+* `feature/*`: Ramas aisladas para desarrollar nuevas características (derivan y convergen en `develop`).
+* `release/*`: Ramas para preparar un nuevo lanzamiento a producción.
+* `hotfix/*`: Ramas para correcciones críticas directamente sobre `main`.

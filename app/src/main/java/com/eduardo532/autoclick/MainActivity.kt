@@ -3,45 +3,26 @@ package com.eduardo532.autoclick
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.eduardo532.autoclick.ui.theme.AutoClickTheme
+import androidx.activity.viewModels
+import com.eduardo532.autoclick.ui.MainScreen
 
 class MainActivity : ComponentActivity() {
+
+    // --- Dependencias ---
+
+    private val viewModel: MainViewModel by viewModels()
+
+    // --- Ciclo de Vida ---
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
-            AutoClickTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
+            MainScreen(viewModel)
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    AutoClickTheme {
-        Greeting("Android")
+    override fun onResume() {
+        super.onResume()
+        viewModel.checkPermissions()
     }
 }
